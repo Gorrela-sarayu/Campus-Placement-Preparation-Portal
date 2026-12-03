@@ -1,6 +1,5 @@
 import streamlit as st
 import random
-import requests
 import time
 
 st.set_page_config(page_title="CampusPrep", page_icon="🎓", layout="wide")
@@ -12,7 +11,7 @@ if 'q_index' not in st.session_state: st.session_state.q_index = 0
 if 'score' not in st.session_state: st.session_state.score = 0
 if 'start_time' not in st.session_state: st.session_state.start_time = None
 if 'time_limit' not in st.session_state: st.session_state.time_limit = 600
-if 'selected_cat' not in st.session_state: st.session_state.selected_cat = "home"
+if 'selected_cat' not in st.session_state: st.session_state.selected_cat = "Technical"
 if 'quiz_no' not in st.session_state: st.session_state.quiz_no = 1
 
 st.markdown("""
@@ -27,40 +26,29 @@ h1, h2, h3 { color: #1A2A6B; }
 </style>
 """, unsafe_allow_html=True)
 
-def get_one_question(cat, quiz_no, i):
+def get_q(cat, quiz_no, i):
     random.seed(quiz_no * 10000 + i * 137 + len(cat) * 999)
-    if cat == "Maths":
-        total = random.choice([200, 500, 800, 1000])
-        perc = random.choice([10, 20, 25, 40])
-        ans = total * perc // 100
-        q = f"What is {perc}% of {total}?"
-        opts = [str(ans), str(ans+5), str(ans-3), str(ans+10)]
-        random.shuffle(opts)
-        return (q, opts, opts.index(str(ans)))
-    elif cat == "Puzzle":
-        return ("Doctor : Hospital :: Teacher : ?", ["School", "Book", "Pen", "Table"], 0)
-    elif cat == "Grammar":
-        return ("Choose synonym of 'Abandon'?", ["Leave", "Hold", "Keep", "Stay"], 0)
-    elif cat == "Technical":
+    if cat == "Technical":
         n = random.randint(2, 100)
         b = bin(n)[2:]
         opts = [b, bin(n+1)[2:], bin(n-1)[2:], bin(n+2)[2:]]
         random.shuffle(opts)
         return (f"What is decimal {n} in binary?", opts, opts.index(b))
+    elif cat == "Maths":
+        total = random.choice([200, 500, 800, 1000])
+        perc = random.choice([10, 20, 25, 40])
+        ans = total * perc // 100
+        opts = [str(ans), str(ans+5), str(ans-3), str(ans+10)]
+        random.shuffle(opts)
+        return (f"What is {perc}% of {total}?", opts, opts.index(str(ans)))
+    elif cat == "Puzzle":
+        return ("Doctor : Hospital :: Teacher : ?", ["School", "Book", "Pen", "Table"], 0)
+    elif cat == "Grammar":
+        return ("Choose synonym of 'Abandon'?", ["Leave", "Hold", "Keep", "Stay"], 0)
     elif cat == "SSC Govt Exam":
         return ("What is the capital of India?", ["Mumbai", "New Delhi", "Chennai", "Kolkata"], 1)
-    elif cat == "India GK":
-        try:
-            data = requests.get("https://opentdb.com/api.php?amount=1&type=multiple", timeout=3).json()
-            item = data['results'][0]
-            opts = item['incorrect_answers'] + [item['correct_answer']]
-            random.shuffle(opts)
-            return (item['question'], opts, opts.index(item['correct_answer']))
-        except:
-            return ("What is the capital of India?", ["Mumbai", "New Delhi", "Chennai", "Kolkata"], 1)
-
-def get_unique_questions(cat, quiz_no):
-    return [get_one_question(cat, quiz_no, i) for i in range(30)]
+    else:
+        return ("What is the capital of India?", ["Mumbai", "New Delhi", "Chennai", "Kolkata"], 1)
 
 if st.session_state.user is None:
     st.markdown('<div class="header"><h1>🎓 CampusPrep</h1><p>Placement + SSC Preparation Portal</p></div>', unsafe_allow_html=True)
@@ -70,23 +58,28 @@ if st.session_state.user is None:
         pwd = st.text_input("Password", type="password", key="l_pwd")
         if st.button("Login"):
             if email in st.session_state.users and st.session_state.users[email] == pwd:
-                st.session_state.user = email; st.rerun()
-            else: st.error("Wrong email or password")
+                st.session_state.user = email
+                st.rerun()
+            else:
+                st.error("Wrong email or password")
         g = st.text_input("Google Email")
         if st.button("Continue with Google"):
             if g and "@gmail.com" in g:
-                st.session_state.user = g; st.rerun()
+                st.session_state.user = g
+                st.rerun()
     with tab2:
         email = st.text_input("Email", key="r_email")
         pwd = st.text_input("Password", type="password", key="r_pwd")
         if st.button("Register"):
             if email and pwd:
                 st.session_state.users[email] = pwd
-                st.session_state.user = email; st.rerun()
+                st.session_state.user = email
+                st.rerun()
 else:
     st.markdown(f'<div class="header"><h2>🎓 CampusPrep</h2><p>{st.session_state.user}</p></div>', unsafe_allow_html=True)
     if st.button("Logout"):
-        st.session_state.user = None; st.rerun()
+        st.session_state.user = None
+        st.rerun()
 
     if st.session_state.page == "home":
         st.write("### Choose Category")
@@ -104,12 +97,14 @@ else:
                 st.markdown(f'<div class="card"><h2>{title}</h2><p>{subtitle}</p></div>', unsafe_allow_html=True)
                 if st.button(f"Start {title}", key=cat_key):
                     st.session_state.selected_cat = cat_key
-                    st.session_state.page = "quiz_list"; st.rerun()
+                    st.session_state.page = "quiz_list"
+                    st.rerun()
 
     elif st.session_state.page == "quiz_list":
         cat = st.session_state.selected_cat
         if st.button("⬅ Back to Home"):
-            st.session_state.page = "home"; st.rerun()
+            st.session_state.page = "home"
+            st.rerun()
         st.write(f"## {cat} - Choose Quiz (100+)")
         for q in range(1, 101):
             col1, col2 = st.columns(2)
@@ -120,7 +115,8 @@ else:
                     st.session_state.score = 0
                     st.session_state.time_limit = 600
                     st.session_state.start_time = time.time()
-                    st.session_state.page = "quiz"; st.rerun()
+                    st.session_state.page = "quiz"
+                    st.rerun()
             with col2:
                 if st.button(f"Quiz {q} - 5 Mins Speed", key=f"{cat}_{q}_5"):
                     st.session_state.quiz_no = q
@@ -128,11 +124,12 @@ else:
                     st.session_state.score = 0
                     st.session_state.time_limit = 300
                     st.session_state.start_time = time.time()
-                    st.session_state.page = "quiz"; st.rerun()
+                    st.session_state.page = "quiz"
+                    st.rerun()
 
     elif st.session_state.page == "quiz":
         cat = st.session_state.selected_cat
-        qs = get_unique_questions(cat, st.session_state.quiz_no)
+        qs = [get_q(cat, st.session_state.quiz_no, i) for i in range(30)]
         idx = st.session_state.q_index
         elapsed = time.time() - st.session_state.start_time
         remaining = st.session_state.time_limit - elapsed
@@ -140,5 +137,34 @@ else:
         top_col1, top_col2 = st.columns([1, 4])
         with top_col1:
             if st.button("⬅ Back"):
-                st.session_state.page = "quiz_list"; st.rerun()
-        with
+                st.session_state.page = "quiz_list"
+                st.rerun()
+        with top_col2:
+            if remaining <= 0:
+                st.markdown('<div class="timer-box">⏰ Time Up!</div>', unsafe_allow_html=True)
+                st.session_state.q_index = 30
+                st.rerun()
+            else:
+                mins = int(remaining // 60)
+                secs = int(remaining % 60)
+                st.markdown(f'<div class="timer-box">⏰ Time Left: {mins:02d}:{secs:02d} | {cat} | Score: {st.session_state.score}</div>', unsafe_allow_html=True)
+                st.progress(remaining / st.session_state.time_limit)
+
+        if idx < len(qs):
+            st.write(f"Question {idx+1} / 30")
+            q, opts, ans = qs[idx]
+            st.write(f"### {q}")
+            choice = st.radio("Choose answer:", opts, key=f"q{idx}")
+            if st.button("Next ➡"):
+                if opts.index(choice) == ans:
+                    st.session_state.score += 1
+                st.session_state.q_index += 1
+                st.rerun()
+            time.sleep(1)
+            st.rerun()
+        else:
+            st.success(f"Quiz Complete! Score: {st.session_state.score} / 30")
+            st.balloons()
+            if st.button("⬅ Back to Home"):
+                st.session_state.page = "home"
+                st.rerun()
