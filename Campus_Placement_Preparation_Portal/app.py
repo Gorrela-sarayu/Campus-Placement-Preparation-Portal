@@ -4,17 +4,28 @@ import time
 
 st.set_page_config(page_title="CampusPrep", page_icon="🎓", layout="wide")
 
-if 'user' not in st.session_state: st.session_state.user = None
-if 'users' not in st.session_state: st.session_state.users = {}
-if 'page' not in st.session_state: st.session_state.page = "home"
-if 'q_index' not in st.session_state: st.session_state.q_index = 0
-if 'score' not in st.session_state: st.session_state.score = 0
-if 'start_time' not in st.session_state: st.session_state.start_time = None
-if 'time_limit' not in st.session_state: st.session_state.time_limit = 600
-if 'selected_cat' not in st.session_state: st.session_state.selected_cat = "Technical"
-if 'quiz_no' not in st.session_state: st.session_state.quiz_no = 1
-if 'results' not in st.session_state: st.session_state.results = []
-if 'result_saved' not in st.session_state: st.session_state.result_saved = False
+if 'user' not in st.session_state:
+    st.session_state.user = None
+if 'users' not in st.session_state:
+    st.session_state.users = {}
+if 'page' not in st.session_state:
+    st.session_state.page = "home"
+if 'q_index' not in st.session_state:
+    st.session_state.q_index = 0
+if 'score' not in st.session_state:
+    st.session_state.score = 0
+if 'start_time' not in st.session_state:
+    st.session_state.start_time = None
+if 'time_limit' not in st.session_state:
+    st.session_state.time_limit = 600
+if 'selected_cat' not in st.session_state:
+    st.session_state.selected_cat = "Technical"
+if 'quiz_no' not in st.session_state:
+    st.session_state.quiz_no = 1
+if 'results' not in st.session_state:
+    st.session_state.results = []
+if 'result_saved' not in st.session_state:
+    st.session_state.result_saved = False
 
 st.markdown("""
 <style>
@@ -252,4 +263,120 @@ else:
         if len(my_results) == 0:
             st.info("No results yet!")
         else:
-            for i,
+            for i, r in enumerate(my_results, 1):
+                st.write(f"### Quiz {i}: {r['category']} - Quiz {r['quiz_no']}")
+                st.write(f"Score: {r['score']} / {r['total']}")
+                st.write(f"Percentage: {r['percentage']:.1f}%")
+                st.write(f"Mode: {r['mode']}")
+                st.progress(r["percentage"] / 100)
+                if r["percentage"] >= 80:
+                    st.success("Excellent!")
+                elif r["percentage"] >= 50:
+                    st.info("Good! Keep it up")
+                else:
+                    st.warning("Try again!")
+                st.write("---")
+
+    elif st.session_state.page == "home":
+        st.write("### Choose Category")
+        categories = [
+            ("💻 Technical", "Software - Python, Java, AI, DSA, SQL", "Technical"),
+            ("🏛️ SSC Govt Exam", "CGL, CHSL, GD, MTS, Steno", "SSC Govt Exam"),
+            ("🌍 India GK", "General Knowledge", "India GK"),
+            ("📚 Grammar", "English Grammar", "Grammar"),
+            ("🔢 Maths", "Aptitude", "Maths"),
+            ("🧩 Puzzle", "Logical Reasoning", "Puzzle")
+        ]
+        cols = st.columns(3)
+        for i, (title, subtitle, cat_key) in enumerate(categories):
+            with cols[i % 3]:
+                st.markdown(f'<div class="card"><h2>{title}</h2><p>{subtitle}</p></div>', unsafe_allow_html=True)
+                if st.button(f"Start {title}", key=cat_key):
+                    st.session_state.selected_cat = cat_key
+                    st.session_state.page = "quiz_list"
+                    st.rerun()
+
+    elif st.session_state.page == "quiz_list":
+        cat = st.session_state.selected_cat
+        if st.button("⬅ Back to Home"):
+            st.session_state.page = "home"
+            st.rerun()
+        st.write(f"## {cat} - Choose Quiz (100+)")
+        for q in range(1, 101):
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button(f"Quiz {q} - 10 Mins Mode", key=f"{cat}_{q}_10"):
+                    st.session_state.quiz_no = q
+                    st.session_state.q_index = 0
+                    st.session_state.score = 0
+                    st.session_state.time_limit = 600
+                    st.session_state.start_time = time.time()
+                    st.session_state.result_saved = False
+                    st.session_state.page = "quiz"
+                    st.rerun()
+            with col2:
+                if st.button(f"Quiz {q} - 5 Mins Speed", key=f"{cat}_{q}_5"):
+                    st.session_state.quiz_no = q
+                    st.session_state.q_index = 0
+                    st.session_state.score = 0
+                    st.session_state.time_limit = 300
+                    st.session_state.start_time = time.time()
+                    st.session_state.result_saved = False
+                    st.session_state.page = "quiz"
+                    st.rerun()
+
+    elif st.session_state.page == "quiz":
+        cat = st.session_state.selected_cat
+        qs = [get_q(cat, st.session_state.quiz_no, i) for i in range(30)]
+        idx = st.session_state.q_index
+        elapsed = time.time() - st.session_state.start_time
+        remaining = st.session_state.time_limit - elapsed
+        if st.button("⬅ Back"):
+            st.session_state.page = "quiz_list"
+            st.rerun()
+        if remaining <= 0:
+            st.markdown('<div class="timer-box">⏰ Time Up!</div>', unsafe_allow_html=True)
+            st.session_state.q_index = 30
+            st.rerun()
+        else:
+            mins = int(remaining // 60)
+            secs = int(remaining % 60)
+            st.markdown(f'<div class="timer-box">⏰ Time Left: {mins:02d}:{secs:02d} | {cat} | Score: {st.session_state.score}</div>', unsafe_allow_html=True)
+            st.progress(remaining / st.session_state.time_limit)
+        if idx < len(qs):
+            st.write(f"Question {idx+1} / 30")
+            st.progress((idx) / 30)
+            q, opts, ans = qs[idx]
+            st.write(f"### {q}")
+            choice = st.radio("Choose answer:", opts, key=f"q{idx}")
+            if st.button("Next ➡"):
+                if opts.index(choice) == ans:
+                    st.session_state.score += 1
+                st.session_state.q_index += 1
+                st.rerun()
+            time.sleep(1)
+            st.rerun()
+        else:
+            percentage = (st.session_state.score / 30) * 100
+            mode = "10 Mins" if st.session_state.time_limit == 600 else "5 Mins Speed"
+            if not st.session_state.result_saved:
+                st.session_state.results.append({
+                    "user": st.session_state.user,
+                    "category": cat,
+                    "quiz_no": st.session_state.quiz_no,
+                    "score": st.session_state.score,
+                    "total": 30,
+                    "percentage": percentage,
+                    "mode": mode
+                })
+                st.session_state.result_saved = True
+            st.success(f"Quiz Complete! Score: {st.session_state.score} / 30")
+            st.write(f"Percentage: {percentage:.1f}%")
+            st.progress(percentage / 100)
+            st.balloons()
+            if st.button("⬅ Back to Home"):
+                st.session_state.page = "home"
+                st.rerun()
+            if st.button("📊 Go to Dashboard"):
+                st.session_state.page = "dashboard"
+                st.rerun()
