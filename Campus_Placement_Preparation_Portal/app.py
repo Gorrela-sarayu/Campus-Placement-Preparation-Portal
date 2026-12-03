@@ -49,6 +49,7 @@ h1, h2, h3 {{ color: #1A2A6B; }}
 .stButton>button {{ background-color: #1A2A6B; color: white; border-radius: 12px; height: 3em; width: 100%; font-weight: bold; }}
 .card {{ background: rgba(255,255,255,0.94); padding: 20px; border-radius: 16px; border: 2px solid #6C2A6D; text-align: center; margin: 10px; }}
 .header {{ background: #FFD6E8; padding: 15px; border-radius: 12px; text-align: center; color: #1A2A6B; }}
+.timer-box {{ background: #1A2A6B; color: white; padding: 12px; border-radius: 12px; text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 10px; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -134,6 +135,9 @@ else:
 
     elif st.session_state.page == "quiz_list":
         cat = st.session_state.selected_cat
+        # Back arrow on quiz list page
+        if st.button("⬅ Back to Home"):
+            st.session_state.page = "home"; st.rerun()
         st.write(f"## {cat} - Choose Quiz (100+)")
         for q in range(1, 101):
             col1, col2 = st.columns(2)
@@ -153,7 +157,6 @@ else:
                     st.session_state.time_limit = 300
                     st.session_state.start_time = time.time()
                     st.session_state.page = "quiz"; st.rerun()
-        if st.button("Back"): st.session_state.page = "home"; st.rerun()
 
     elif st.session_state.page == "quiz":
         cat = st.session_state.selected_cat
@@ -161,19 +164,29 @@ else:
         idx = st.session_state.q_index
         elapsed = time.time() - st.session_state.start_time
         remaining = st.session_state.time_limit - elapsed
-        if remaining <= 0:
-            st.session_state.q_index = 30
-            st.rerun()
-        mins = int(remaining // 60)
-        secs = int(remaining % 60)
-        st.write(f"Time Left: {mins:02d}:{secs:02d} | Mode: {st.session_state.time_limit//60} Mins | Category: {cat}")
-        st.progress(remaining / st.session_state.time_limit)
+
+        # Top bar: Back arrow + Timer always visible
+        top_col1, top_col2 = st.columns([1, 4])
+        with top_col1:
+            if st.button("⬅ Back"):
+                st.session_state.page = "quiz_list"; st.rerun()
+        with top_col2:
+            if remaining <= 0:
+                st.markdown('<div class="timer-box">⏰ Time Up!</div>', unsafe_allow_html=True)
+                st.session_state.q_index = 30
+                st.rerun()
+            else:
+                mins = int(remaining // 60)
+                secs = int(remaining % 60)
+                st.markdown(f'<div class="timer-box">⏰ Time Left: {mins:02d}:{secs:02d} | {cat} | Score: {st.session_state.score}</div>', unsafe_allow_html=True)
+                st.progress(remaining / st.session_state.time_limit)
+
         if idx < len(qs):
-            st.write(f"Question {idx+1} / 30 | Score: {st.session_state.score}")
+            st.write(f"Question {idx+1} / 30")
             q, opts, ans = qs[idx]
             st.write(f"### {q}")
             choice = st.radio("Choose answer:", opts, key=f"q{idx}")
-            if st.button("Next"):
+            if st.button("Next ➡"):
                 if opts.index(choice) == ans:
                     st.session_state.score += 1
                 st.session_state.q_index += 1
@@ -183,4 +196,4 @@ else:
         else:
             st.success(f"Quiz Complete! Score: {st.session_state.score} / 30")
             st.balloons()
-            if st.button("Back to Home"): st.session_state.page = "home"; st.rerun()
+            if st.button("⬅ Back to Home"): st.session_state.page = "home"; st.rerun()
