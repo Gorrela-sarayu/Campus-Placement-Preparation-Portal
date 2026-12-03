@@ -67,4 +67,78 @@ if st.session_state.user is None:
     tab1, tab2 = st.tabs(["Login", "Register"])
     with tab1:
         email = st.text_input("Email", key="l_email")
-        pwd = st.text_input("Password", type="password", key="l_pwd
+        pwd = st.text_input("Password", type="password", key="l_pwd")
+        if st.button("Login"):
+            if email in st.session_state.users and st.session_state.users[email] == pwd:
+                st.session_state.user = email; st.rerun()
+            else: st.error("Wrong email or password")
+        g = st.text_input("Google Email")
+        if st.button("Continue with Google"):
+            if g and "@gmail.com" in g:
+                st.session_state.user = g; st.rerun()
+    with tab2:
+        email = st.text_input("Email", key="r_email")
+        pwd = st.text_input("Password", type="password", key="r_pwd")
+        if st.button("Register"):
+            if email and pwd:
+                st.session_state.users[email] = pwd
+                st.session_state.user = email; st.rerun()
+else:
+    st.markdown(f'<div class="header"><h2>🎓 CampusPrep</h2><p>{st.session_state.user}</p></div>', unsafe_allow_html=True)
+    if st.button("Logout"):
+        st.session_state.user = None; st.rerun()
+
+    if st.session_state.page == "home":
+        st.write("### Choose Category")
+        categories = [
+            ("💻 Technical", "Software - Python, Java, AI, DSA, SQL", "Technical"),
+            ("🏛️ SSC Govt Exam", "CGL, CHSL, GD, MTS, Steno", "SSC Govt Exam"),
+            ("🌍 India GK", "General Knowledge", "India GK"),
+            ("📚 Grammar", "English Grammar", "Grammar"),
+            ("🔢 Maths", "Aptitude", "Maths"),
+            ("🧩 Puzzle", "Logical Reasoning", "Puzzle")
+        ]
+        cols = st.columns(3)
+        for i, (title, subtitle, cat_key) in enumerate(categories):
+            with cols[i % 3]:
+                st.markdown(f'<div class="card"><h2>{title}</h2><p>{subtitle}</p></div>', unsafe_allow_html=True)
+                if st.button(f"Start {title}", key=cat_key):
+                    st.session_state.selected_cat = cat_key
+                    st.session_state.page = "quiz_list"; st.rerun()
+
+    elif st.session_state.page == "quiz_list":
+        cat = st.session_state.selected_cat
+        if st.button("⬅ Back to Home"):
+            st.session_state.page = "home"; st.rerun()
+        st.write(f"## {cat} - Choose Quiz (100+)")
+        for q in range(1, 101):
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button(f"Quiz {q} - 10 Mins Mode", key=f"{cat}_{q}_10"):
+                    st.session_state.quiz_no = q
+                    st.session_state.q_index = 0
+                    st.session_state.score = 0
+                    st.session_state.time_limit = 600
+                    st.session_state.start_time = time.time()
+                    st.session_state.page = "quiz"; st.rerun()
+            with col2:
+                if st.button(f"Quiz {q} - 5 Mins Speed", key=f"{cat}_{q}_5"):
+                    st.session_state.quiz_no = q
+                    st.session_state.q_index = 0
+                    st.session_state.score = 0
+                    st.session_state.time_limit = 300
+                    st.session_state.start_time = time.time()
+                    st.session_state.page = "quiz"; st.rerun()
+
+    elif st.session_state.page == "quiz":
+        cat = st.session_state.selected_cat
+        qs = get_unique_questions(cat, st.session_state.quiz_no)
+        idx = st.session_state.q_index
+        elapsed = time.time() - st.session_state.start_time
+        remaining = st.session_state.time_limit - elapsed
+
+        top_col1, top_col2 = st.columns([1, 4])
+        with top_col1:
+            if st.button("⬅ Back"):
+                st.session_state.page = "quiz_list"; st.rerun()
+        with
