@@ -22,28 +22,28 @@ def get_one_question(cat, quiz_no, i):
             total = random.choice([200, 500, 800, 1000, 1500])
             perc = random.choice([10, 20, 25, 40, 60])
             ans = total * perc // 100
-            q = f"{total} lo {perc}% enti? (SSC)"
+            q = f"What is {perc}% of {total}? (SSC)"
         elif topic == "profit":
             cp = random.randint(200, 2000)
             profit_perc = random.choice([10, 20, 25])
             ans = cp + cp * profit_perc // 100
-            q = f"CP Rs.{cp}, Profit {profit_perc}% ante SP enti?"
+            q = f"CP is Rs.{cp}, Profit is {profit_perc}%. What is SP?"
         elif topic == "si":
             p = random.randint(1000, 10000)
             r = random.choice([5, 8, 10])
             t = random.randint(2, 5)
             ans = p * r * t // 100
-            q = f"SI: P={p}, R={r}%, T={t} years. SI enti?"
+            q = f"Find SI: P={p}, R={r}%, T={t} years"
         elif topic == "train":
             speed = random.choice([40, 60, 72, 90])
             time = random.randint(2, 6)
             ans = speed * time
-            q = f"Train speed {speed} kmph, time {time} hrs. Distance?"
+            q = f"A train runs at {speed} kmph for {time} hours. Find distance?"
         else:
             a = random.randint(10, 50)
             b = random.randint(10, 50)
             ans = (a + b) // 2
-            q = f"Average of {a} and {b} enti?"
+            q = f"What is the average of {a} and {b}?"
         opts = [str(ans), str(ans+5), str(ans-3), str(ans+10)]
         random.shuffle(opts)
         return (q, opts, opts.index(str(ans)))
@@ -55,44 +55,44 @@ def get_one_question(cat, quiz_no, i):
             d = random.randint(3, 15)
             ser = [s+d*x for x in range(5)]
             ans = s+d*5
-            q = f"{ser} next enti? (SSC Series)"
+            q = f"Find next: {ser} ? (SSC Series)"
             opts = [str(ans), str(ans+5), str(ans-2), str(ans+10)]
             random.shuffle(opts)
             return (q, opts, opts.index(str(ans)))
         elif topic == "coding":
             word = random.choice(["CAT", "DOG", "BAT", "HEN"])
             code = ''.join([chr(ord(c)+1) for c in word])
-            q = f"If CAT = DBU, {word} = ? (Coding)"
+            q = f"If CAT = DBU, then {word} = ? (Coding)"
             opts = [code, word, code+"A", "XYZ"]
             random.shuffle(opts)
             return (q, opts, opts.index(code))
         elif topic == "analogy":
             return ("Doctor : Hospital :: Teacher : ?", ["School", "Book", "Pen", "Table"], 0)
         else:
-            return ("Mother ki brother evaru?", ["Uncle", "Father", "Son", "Brother"], 0)
+            return ("Mother's brother is known as?", ["Uncle", "Father", "Son", "Brother"], 0)
 
     elif cat == "English Grammar":
         topic = random.choice(["idiom", "synonym", "antonym", "error"])
         if topic == "idiom":
             idioms = [("Piece of cake", "Very easy"), ("Once in a blue moon", "Rarely")]
             idm, mean = random.choice(idioms)
-            q = f"Idiom '{idm}' meaning? (SSC)"
+            q = f"What is the meaning of idiom '{idm}'? (SSC)"
             opts = [mean, "Very hard", "Always", "Never"]
             random.shuffle(opts)
             return (q, opts, opts.index(mean))
         elif topic == "synonym":
-            return ("Synonym of 'Abandon'?", ["Leave", "Hold", "Keep", "Stay"], 0)
+            return ("Choose synonym of 'Abandon'?", ["Leave", "Hold", "Keep", "Stay"], 0)
         elif topic == "antonym":
-            return ("Antonym of 'Victory'?", ["Defeat", "Win", "Success", "Prize"], 0)
+            return ("Choose antonym of 'Victory'?", ["Defeat", "Win", "Success", "Prize"], 0)
         else:
-            return ("Spot error: She don't like tea.", ["She", "don't", "like", "tea"], 1)
+            return ("Spot the error: She don't like tea.", ["She", "don't", "like", "tea"], 1)
 
     elif cat == "Technical":
         n = random.randint(2, 100)
         b = bin(n)[2:]
         opts = [b, bin(n+1)[2:], bin(n-1)[2:], bin(n+2)[2:]]
         random.shuffle(opts)
-        return (f"Decimal {n} binary lo enti?", opts, opts.index(b))
+        return (f"What is decimal {n} in binary?", opts, opts.index(b))
 
     elif cat == "General Knowledge":
         try:
@@ -102,7 +102,7 @@ def get_one_question(cat, quiz_no, i):
             random.shuffle(opts)
             return (item['question'], opts, opts.index(item['correct_answer']))
         except:
-            return ("India capital enti?", ["Mumbai", "New Delhi", "Chennai", "Kolkata"], 1)
+            return ("What is the capital of India?", ["Mumbai", "New Delhi", "Chennai", "Kolkata"], 1)
 
 def get_unique_questions(cat, quiz_no):
     if cat == "SSC Full Mock":
