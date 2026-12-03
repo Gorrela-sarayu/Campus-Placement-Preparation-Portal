@@ -134,21 +134,19 @@ else:
         elapsed = time.time() - st.session_state.start_time
         remaining = st.session_state.time_limit - elapsed
 
-        top_col1, top_col2 = st.columns([1, 4])
-        with top_col1:
-            if st.button("⬅ Back"):
-                st.session_state.page = "quiz_list"
-                st.rerun()
-        with top_col2:
-            if remaining <= 0:
-                st.markdown('<div class="timer-box">⏰ Time Up!</div>', unsafe_allow_html=True)
-                st.session_state.q_index = 30
-                st.rerun()
-            else:
-                mins = int(remaining // 60)
-                secs = int(remaining % 60)
-                st.markdown(f'<div class="timer-box">⏰ Time Left: {mins:02d}:{secs:02d} | {cat} | Score: {st.session_state.score}</div>', unsafe_allow_html=True)
-                st.progress(remaining / st.session_state.time_limit)
+        if st.button("⬅ Back"):
+            st.session_state.page = "quiz_list"
+            st.rerun()
+
+        if remaining <= 0:
+            st.markdown('<div class="timer-box">⏰ Time Up!</div>', unsafe_allow_html=True)
+            st.session_state.q_index = 30
+            st.rerun()
+        else:
+            mins = int(remaining // 60)
+            secs = int(remaining % 60)
+            st.markdown(f'<div class="timer-box">⏰ Time Left: {mins:02d}:{secs:02d} | {cat} | Score: {st.session_state.score}</div>', unsafe_allow_html=True)
+            st.progress(remaining / st.session_state.time_limit)
 
         if idx < len(qs):
             st.write(f"Question {idx+1} / 30")
