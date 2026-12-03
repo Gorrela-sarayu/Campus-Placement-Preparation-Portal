@@ -5,7 +5,13 @@ st.markdown("""
     #MainMenu {visibility: hidden;}
     header {visibility: hidden;}
     footer {visibility: hidden;}
-    .stAppDeployButton {display: none;}
+    #stDecoration {display: none;}
+    .stDeployButton {display: none;}
+    [data-testid="stAppDeployButton"] {display: none;}
+    [data-testid="stToolbar"] {display: none;}
+    [data-testid="stDecoration"] {display: none;}
+    [data-testid="stStatusWidget"] {display: none;}
+    [data-testid="stAppManageButton"] {display: none;}
 </style>
 """, unsafe_allow_html=True)
 import random
