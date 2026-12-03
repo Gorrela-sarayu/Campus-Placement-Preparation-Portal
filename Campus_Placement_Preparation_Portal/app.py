@@ -14,40 +14,27 @@ if 'start_time' not in st.session_state: st.session_state.start_time = None
 if 'time_limit' not in st.session_state: st.session_state.time_limit = 600
 if 'selected_cat' not in st.session_state: st.session_state.selected_cat = "home"
 
-# Unique backgrounds for each category
-bg_images = {
-    "Technical": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1600&auto=format&fit=crop",
-    "Aptitude": "https://images.unsplash.com/photo-1635372722656-389f87a941b7?w=1600&auto=format&fit=crop",
-    "Logical Reasoning": "https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?w=1600&auto=format&fit=crop",
-    "English Grammar": "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=1600&auto=format&fit=crop",
-    "General Knowledge": "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=1600&auto=format&fit=crop",
-    "SSC Full Mock": "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1600&auto=format&fit=crop",
-    "home": ""
+# Plain backgrounds for all categories
+colors = {
+    "Technical": "#E8F4FF",
+    "Aptitude": "#E8FFE8",
+    "Logical Reasoning": "#F3E8FF",
+    "English Grammar": "#FFF3E0",
+    "General Knowledge": "#FFE8F3",
+    "SSC Full Mock": "#FFE8E8",
+    "home": "#FFFFFF"
 }
-
-cat = st.session_state.selected_cat
-if st.session_state.page == "home" or cat == "home":
-    bg_css = "background-color: #FFFFFF;"
-    overlay_color = "#FFFFFF"
-else:
-    img = bg_images.get(cat, "")
-    bg_css = f"background-image: url('{img}'); background-size: cover; background-attachment: fixed; background-position: center;"
-    overlay_color = "rgba(255,255,255,0.90)"
+bg = colors.get(st.session_state.selected_cat, "#FFFFFF")
+if st.session_state.page == "home":
+    bg = "#FFFFFF"
 
 st.markdown(f"""
 <style>
-[data-testid="stAppViewContainer"] {{ {bg_css} }}
-[data-testid="stAppViewContainer"]::before {{
-    content: "";
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: {overlay_color};
-    z-index: -1;
-}}
-.stApp {{ background: transparent !important; }}
+[data-testid="stAppViewContainer"] {{ background-color: {bg} !important; }}
+.stApp {{ background-color: {bg} !important; }}
 h1, h2, h3 {{ color: #1A2A6B; }}
 .stButton>button {{ background-color: #1A2A6B; color: white; border-radius: 12px; height: 3em; width: 100%; font-weight: bold; }}
-.card {{ background: rgba(255,255,255,0.94); padding: 20px; border-radius: 16px; border: 2px solid #6C2A6D; text-align: center; margin: 10px; }}
+.card {{ background: white; padding: 20px; border-radius: 16px; border: 2px solid #6C2A6D; text-align: center; margin: 10px; }}
 .header {{ background: #FFD6E8; padding: 15px; border-radius: 12px; text-align: center; color: #1A2A6B; }}
 .timer-box {{ background: #1A2A6B; color: white; padding: 12px; border-radius: 12px; text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 10px; }}
 </style>
@@ -135,7 +122,6 @@ else:
 
     elif st.session_state.page == "quiz_list":
         cat = st.session_state.selected_cat
-        # Back arrow on quiz list page
         if st.button("⬅ Back to Home"):
             st.session_state.page = "home"; st.rerun()
         st.write(f"## {cat} - Choose Quiz (100+)")
@@ -165,7 +151,6 @@ else:
         elapsed = time.time() - st.session_state.start_time
         remaining = st.session_state.time_limit - elapsed
 
-        # Top bar: Back arrow + Timer always visible
         top_col1, top_col2 = st.columns([1, 4])
         with top_col1:
             if st.button("⬅ Back"):
