@@ -10,7 +10,9 @@ if 'page' not in st.session_state: st.session_state.page = "home"
 if 'q_index' not in st.session_state: st.session_state.q_index = 0
 if 'score' not in st.session_state: st.session_state.score = 0
 if 'start_time' not in st.session_state: st.session_state.start_time = None
+if 'time_limit' not in st.session_state: st.session_state.time_limit = 600
 if 'selected_cat' not in st.session_state: st.session_state.selected_cat = "Technical"
+if 'quiz_no' not in st.session_state: st.session_state.quiz_no = 1
 
 st.markdown("""
 <style>
@@ -24,8 +26,8 @@ h1, h2, h3 { color: #1A2A6B; }
 </style>
 """, unsafe_allow_html=True)
 
-def get_q(cat, i):
-    random.seed(i * 137 + len(cat) * 999)
+def get_q(cat, quiz_no, i):
+    random.seed(quiz_no * 10000 + i * 137 + len(cat) * 999)
     if cat == "Technical":
         n = random.randint(2, 100)
         b = bin(n)[2:]
@@ -82,12 +84,12 @@ else:
     if st.session_state.page == "home":
         st.write("### Choose Category")
         categories = [
-            ("💻 Technical", "Technical", "Technical"),
-            ("🏛️ SSC Govt Exam", "SSC Govt Exam", "SSC Govt Exam"),
-            ("🌍 India GK", "India GK", "India GK"),
-            ("📚 Grammar", "Grammar", "Grammar"),
-            ("🔢 Maths", "Maths", "Maths"),
-            ("🧩 Puzzle", "Puzzle", "Puzzle")
+            ("💻 Technical", "Software - Python, Java, AI, DSA, SQL", "Technical"),
+            ("🏛️ SSC Govt Exam", "CGL, CHSL, GD, MTS, Steno", "SSC Govt Exam"),
+            ("🌍 India GK", "General Knowledge", "India GK"),
+            ("📚 Grammar", "English Grammar", "Grammar"),
+            ("🔢 Maths", "Aptitude", "Maths"),
+            ("🧩 Puzzle", "Logical Reasoning", "Puzzle")
         ]
         cols = st.columns(3)
         for i, (title, subtitle, cat_key) in enumerate(categories):
@@ -95,21 +97,45 @@ else:
                 st.markdown(f'<div class="card"><h2>{title}</h2><p>{subtitle}</p></div>', unsafe_allow_html=True)
                 if st.button(f"Start {title}", key=cat_key):
                     st.session_state.selected_cat = cat_key
+                    st.session_state.page = "quiz_list"
+                    st.rerun()
+
+    elif st.session_state.page == "quiz_list":
+        cat = st.session_state.selected_cat
+        if st.button("⬅ Back to Home"):
+            st.session_state.page = "home"
+            st.rerun()
+        st.write(f"## {cat} - Choose Quiz (100+)")
+        for q in range(1, 101):
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button(f"Quiz {q} - 10 Mins Mode", key=f"{cat}_{q}_10"):
+                    st.session_state.quiz_no = q
                     st.session_state.q_index = 0
                     st.session_state.score = 0
+                    st.session_state.time_limit = 600
+                    st.session_state.start_time = time.time()
+                    st.session_state.page = "quiz"
+                    st.rerun()
+            with col2:
+                if st.button(f"Quiz {q} - 5 Mins Speed", key=f"{cat}_{q}_5"):
+                    st.session_state.quiz_no = q
+                    st.session_state.q_index = 0
+                    st.session_state.score = 0
+                    st.session_state.time_limit = 300
                     st.session_state.start_time = time.time()
                     st.session_state.page = "quiz"
                     st.rerun()
 
     elif st.session_state.page == "quiz":
         cat = st.session_state.selected_cat
-        qs = [get_q(cat, i) for i in range(30)]
+        qs = [get_q(cat, st.session_state.quiz_no, i) for i in range(30)]
         idx = st.session_state.q_index
         elapsed = time.time() - st.session_state.start_time
-        remaining = 600 - elapsed
+        remaining = st.session_state.time_limit - elapsed
 
-        if st.button("⬅ Back to Home"):
-            st.session_state.page = "home"
+        if st.button("⬅ Back"):
+            st.session_state.page = "quiz_list"
             st.rerun()
 
         if remaining <= 0:
@@ -120,7 +146,7 @@ else:
             mins = int(remaining // 60)
             secs = int(remaining % 60)
             st.markdown(f'<div class="timer-box">⏰ Time Left: {mins:02d}:{secs:02d} | {cat} | Score: {st.session_state.score}</div>', unsafe_allow_html=True)
-            st.progress(remaining / 600)
+            st.progress(remaining / st.session_state.time_limit)
 
         if idx < len(qs):
             st.write(f"Question {idx+1} / 30")
