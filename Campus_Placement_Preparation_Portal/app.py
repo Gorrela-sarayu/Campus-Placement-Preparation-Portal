@@ -13,6 +13,8 @@ if 'start_time' not in st.session_state: st.session_state.start_time = None
 if 'time_limit' not in st.session_state: st.session_state.time_limit = 600
 if 'selected_cat' not in st.session_state: st.session_state.selected_cat = "Technical"
 if 'quiz_no' not in st.session_state: st.session_state.quiz_no = 1
+if 'results' not in st.session_state: st.session_state.results = []
+if 'result_saved' not in st.session_state: st.session_state.result_saved = False
 
 st.markdown("""
 <style>
@@ -26,143 +28,22 @@ h1, h2, h3 { color: #1A2A6B; }
 </style>
 """, unsafe_allow_html=True)
 
-def get_q(cat, quiz_no, i):
-    random.seed(quiz_no * 10000 + i * 137 + len(cat) * 999)
-    if cat == "Technical":
-        n = random.randint(2, 100)
-        b = bin(n)[2:]
-        opts = [b, bin(n+1)[2:], bin(n-1)[2:], bin(n+2)[2:]]
-        random.shuffle(opts)
-        return (f"What is decimal {n} in binary?", opts, opts.index(b))
-    elif cat == "Maths":
-        total = random.choice([200, 500, 800, 1000])
-        perc = random.choice([10, 20, 25, 40])
-        ans = total * perc // 100
-        opts = [str(ans), str(ans+5), str(ans-3), str(ans+10)]
-        random.shuffle(opts)
-        return (f"What is {perc}% of {total}?", opts, opts.index(str(ans)))
-    elif cat == "Puzzle":
-        return ("Doctor : Hospital :: Teacher : ?", ["School", "Book", "Pen", "Table"], 0)
-    elif cat == "Grammar":
-        return ("Choose synonym of 'Abandon'?", ["Leave", "Hold", "Keep", "Stay"], 0)
-    elif cat == "SSC Govt Exam":
-        return ("What is the capital of India?", ["Mumbai", "New Delhi", "Chennai", "Kolkata"], 1)
-    else:
-        return ("What is the capital of India?", ["Mumbai", "New Delhi", "Chennai", "Kolkata"], 1)
-
-if st.session_state.user is None:
-    st.markdown('<div class="header"><h1>🎓 CampusPrep</h1><p>Placement + SSC Preparation Portal</p></div>', unsafe_allow_html=True)
-    tab1, tab2 = st.tabs(["Login", "Register"])
-    with tab1:
-        email = st.text_input("Email", key="l_email")
-        pwd = st.text_input("Password", type="password", key="l_pwd")
-        if st.button("Login"):
-            if email in st.session_state.users and st.session_state.users[email] == pwd:
-                st.session_state.user = email
-                st.rerun()
-            else:
-                st.error("Wrong email or password")
-        g = st.text_input("Google Email")
-        if st.button("Continue with Google"):
-            if g and "@gmail.com" in g:
-                st.session_state.user = g
-                st.rerun()
-    with tab2:
-        email = st.text_input("Email", key="r_email")
-        pwd = st.text_input("Password", type="password", key="r_pwd")
-        if st.button("Register"):
-            if email and pwd:
-                st.session_state.users[email] = pwd
-                st.session_state.user = email
-                st.rerun()
-else:
-    st.markdown(f'<div class="header"><h2>🎓 CampusPrep</h2><p>{st.session_state.user}</p></div>', unsafe_allow_html=True)
-    if st.button("Logout"):
-        st.session_state.user = None
-        st.rerun()
-
-    if st.session_state.page == "home":
-        st.write("### Choose Category")
-        categories = [
-            ("💻 Technical", "Software - Python, Java, AI, DSA, SQL", "Technical"),
-            ("🏛️ SSC Govt Exam", "CGL, CHSL, GD, MTS, Steno", "SSC Govt Exam"),
-            ("🌍 India GK", "General Knowledge", "India GK"),
-            ("📚 Grammar", "English Grammar", "Grammar"),
-            ("🔢 Maths", "Aptitude", "Maths"),
-            ("🧩 Puzzle", "Logical Reasoning", "Puzzle")
-        ]
-        cols = st.columns(3)
-        for i, (title, subtitle, cat_key) in enumerate(categories):
-            with cols[i % 3]:
-                st.markdown(f'<div class="card"><h2>{title}</h2><p>{subtitle}</p></div>', unsafe_allow_html=True)
-                if st.button(f"Start {title}", key=cat_key):
-                    st.session_state.selected_cat = cat_key
-                    st.session_state.page = "quiz_list"
-                    st.rerun()
-
-    elif st.session_state.page == "quiz_list":
-        cat = st.session_state.selected_cat
-        if st.button("⬅ Back to Home"):
-            st.session_state.page = "home"
-            st.rerun()
-        st.write(f"## {cat} - Choose Quiz (100+)")
-        for q in range(1, 101):
-            col1, col2 = st.columns(2)
-            with col1:
-                if st.button(f"Quiz {q} - 10 Mins Mode", key=f"{cat}_{q}_10"):
-                    st.session_state.quiz_no = q
-                    st.session_state.q_index = 0
-                    st.session_state.score = 0
-                    st.session_state.time_limit = 600
-                    st.session_state.start_time = time.time()
-                    st.session_state.page = "quiz"
-                    st.rerun()
-            with col2:
-                if st.button(f"Quiz {q} - 5 Mins Speed", key=f"{cat}_{q}_5"):
-                    st.session_state.quiz_no = q
-                    st.session_state.q_index = 0
-                    st.session_state.score = 0
-                    st.session_state.time_limit = 300
-                    st.session_state.start_time = time.time()
-                    st.session_state.page = "quiz"
-                    st.rerun()
-
-    elif st.session_state.page == "quiz":
-        cat = st.session_state.selected_cat
-        qs = [get_q(cat, st.session_state.quiz_no, i) for i in range(30)]
-        idx = st.session_state.q_index
-        elapsed = time.time() - st.session_state.start_time
-        remaining = st.session_state.time_limit - elapsed
-
-        if st.button("⬅ Back"):
-            st.session_state.page = "quiz_list"
-            st.rerun()
-
-        if remaining <= 0:
-            st.markdown('<div class="timer-box">⏰ Time Up!</div>', unsafe_allow_html=True)
-            st.session_state.q_index = 30
-            st.rerun()
-        else:
-            mins = int(remaining // 60)
-            secs = int(remaining % 60)
-            st.markdown(f'<div class="timer-box">⏰ Time Left: {mins:02d}:{secs:02d} | {cat} | Score: {st.session_state.score}</div>', unsafe_allow_html=True)
-            st.progress(remaining / st.session_state.time_limit)
-
-        if idx < len(qs):
-            st.write(f"Question {idx+1} / 30")
-            q, opts, ans = qs[idx]
-            st.write(f"### {q}")
-            choice = st.radio("Choose answer:", opts, key=f"q{idx}")
-            if st.button("Next ➡"):
-                if opts.index(choice) == ans:
-                    st.session_state.score += 1
-                st.session_state.q_index += 1
-                st.rerun()
-            time.sleep(1)
-            st.rerun()
-        else:
-            st.success(f"Quiz Complete! Score: {st.session_state.score} / 30")
-            st.balloons()
-            if st.button("⬅ Back to Home"):
-                st.session_state.page = "home"
-                st.rerun()
+TECH_QUESTIONS = [
+    ("What is the output of print(2 ** 3)?", ["6", "8", "9", "12"], 1),
+    ("Which keyword is used to create a function in Python?", ["fun", "def", "function", "create"], 1),
+    ("What does SQL stand for?", ["Structured Query Language", "Simple Query Language", "System Query Language", "Structured Question Language"], 0),
+    ("Which data structure uses LIFO?", ["Queue", "Stack", "Array", "Linked List"], 1),
+    ("What is the time complexity of Binary Search?", ["O(n)", "O(log n)", "O(n log n)", "O(1)"], 1),
+    ("In Java, which keyword is used to inherit a class?", ["extend", "extends", "inherit", "import"], 1),
+    ("What is full form of CPU?", ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Central Processing Utility"], 0),
+    ("Which protocol is used for secure web browsing?", ["HTTP", "FTP", "HTTPS", "SMTP"], 2),
+    ("What is the default port of HTTP?", ["80", "443", "21", "25"], 0),
+    ("Which of these is a Python mutable datatype?", ["Tuple", "String", "List", "Int"], 2),
+    ("What is an Algorithm?", ["A programming language", "Step-by-step procedure to solve a problem", "A type of computer", "A software"], 1),
+    ("Which symbol is used for comments in Python?", ["//", "#", "/*", "--"], 1),
+    ("What is the output of len('CampusPrep')?", ["9", "10", "11", "8"], 1),
+    ("Which SQL command is used to remove data?", ["GET", "DELETE", "REMOVE", "CLEAR"], 1),
+    ("What is a Primary Key in DBMS?", ["Duplicate key", "Unique key that cannot be null", "Foreign key", "Index key"], 1),
+    ("Which language is used to style web pages?", ["HTML", "CSS", "SQL", "Python"], 1),
+    ("What does HTML stand for?", ["Hyper Text Markup Language", "High Text Machine Language", "Hyperlinks Text Mark Language", "None"], 0),
+    ("Which data structure is best for BFS
