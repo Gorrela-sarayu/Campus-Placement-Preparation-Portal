@@ -1,99 +1,77 @@
 import streamlit as st
 import random
 import requests
+import time
 
 st.set_page_config(page_title="CampusPrep", page_icon="🎓", layout="wide")
 
-st.markdown("""
+if 'user' not in st.session_state: st.session_state.user = None
+if 'users' not in st.session_state: st.session_state.users = {}
+if 'page' not in st.session_state: st.session_state.page = "home"
+if 'q_index' not in st.session_state: st.session_state.q_index = 0
+if 'score' not in st.session_state: st.session_state.score = 0
+if 'start_time' not in st.session_state: st.session_state.start_time = None
+if 'time_limit' not in st.session_state: st.session_state.time_limit = 600
+if 'selected_cat' not in st.session_state: st.session_state.selected_cat = "home"
+
+# Unique backgrounds for each category
+bg_images = {
+    "Technical": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1600&auto=format&fit=crop",
+    "Aptitude": "https://images.unsplash.com/photo-1635372722656-389f87a941b7?w=1600&auto=format&fit=crop",
+    "Logical Reasoning": "https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?w=1600&auto=format&fit=crop",
+    "English Grammar": "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=1600&auto=format&fit=crop",
+    "General Knowledge": "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=1600&auto=format&fit=crop",
+    "SSC Full Mock": "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1600&auto=format&fit=crop",
+    "home": ""
+}
+
+cat = st.session_state.selected_cat
+if st.session_state.page == "home" or cat == "home":
+    bg_css = "background-color: #FFFFFF;"
+    overlay_color = "#FFFFFF"
+else:
+    img = bg_images.get(cat, "")
+    bg_css = f"background-image: url('{img}'); background-size: cover; background-attachment: fixed; background-position: center;"
+    overlay_color = "rgba(255,255,255,0.90)"
+
+st.markdown(f"""
 <style>
-.stApp { background-color: #FFFFFF; }
-h1, h2, h3 { color: #1A2A6B; }
-.stButton>button { background-color: #1A2A6B; color: white; border-radius: 12px; height: 3em; width: 100%; font-weight: bold; }
-.card { background: linear-gradient(135deg, #FFD6E8, #E8F4FF); padding: 20px; border-radius: 16px; border: 2px solid #6C2A6D; text-align: center; margin: 10px; }
-.header { background: #FFD6E8; padding: 15px; border-radius: 12px; text-align: center; color: #1A2A6B; }
+[data-testid="stAppViewContainer"] {{ {bg_css} }}
+[data-testid="stAppViewContainer"]::before {{
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: {overlay_color};
+    z-index: -1;
+}}
+.stApp {{ background: transparent !important; }}
+h1, h2, h3 {{ color: #1A2A6B; }}
+.stButton>button {{ background-color: #1A2A6B; color: white; border-radius: 12px; height: 3em; width: 100%; font-weight: bold; }}
+.card {{ background: rgba(255,255,255,0.94); padding: 20px; border-radius: 16px; border: 2px solid #6C2A6D; text-align: center; margin: 10px; }}
+.header {{ background: #FFD6E8; padding: 15px; border-radius: 12px; text-align: center; color: #1A2A6B; }}
 </style>
 """, unsafe_allow_html=True)
 
 def get_one_question(cat, quiz_no, i):
     random.seed(quiz_no * 10000 + i * 137 + len(cat) * 999)
     if cat == "Aptitude":
-        topic = random.choice(["percentage", "profit", "si", "train", "average"])
-        if topic == "percentage":
-            total = random.choice([200, 500, 800, 1000, 1500])
-            perc = random.choice([10, 20, 25, 40, 60])
-            ans = total * perc // 100
-            q = f"What is {perc}% of {total}? (SSC)"
-        elif topic == "profit":
-            cp = random.randint(200, 2000)
-            profit_perc = random.choice([10, 20, 25])
-            ans = cp + cp * profit_perc // 100
-            q = f"CP is Rs.{cp}, Profit is {profit_perc}%. What is SP?"
-        elif topic == "si":
-            p = random.randint(1000, 10000)
-            r = random.choice([5, 8, 10])
-            t = random.randint(2, 5)
-            ans = p * r * t // 100
-            q = f"Find SI: P={p}, R={r}%, T={t} years"
-        elif topic == "train":
-            speed = random.choice([40, 60, 72, 90])
-            time = random.randint(2, 6)
-            ans = speed * time
-            q = f"A train runs at {speed} kmph for {time} hours. Find distance?"
-        else:
-            a = random.randint(10, 50)
-            b = random.randint(10, 50)
-            ans = (a + b) // 2
-            q = f"What is the average of {a} and {b}?"
+        total = random.choice([200, 500, 800, 1000])
+        perc = random.choice([10, 20, 25, 40])
+        ans = total * perc // 100
+        q = f"What is {perc}% of {total}? (SSC)"
         opts = [str(ans), str(ans+5), str(ans-3), str(ans+10)]
         random.shuffle(opts)
         return (q, opts, opts.index(str(ans)))
-
     elif cat == "Logical Reasoning":
-        topic = random.choice(["series", "coding", "analogy", "blood"])
-        if topic == "series":
-            s = random.randint(5, 50)
-            d = random.randint(3, 15)
-            ser = [s+d*x for x in range(5)]
-            ans = s+d*5
-            q = f"Find next: {ser} ? (SSC Series)"
-            opts = [str(ans), str(ans+5), str(ans-2), str(ans+10)]
-            random.shuffle(opts)
-            return (q, opts, opts.index(str(ans)))
-        elif topic == "coding":
-            word = random.choice(["CAT", "DOG", "BAT", "HEN"])
-            code = ''.join([chr(ord(c)+1) for c in word])
-            q = f"If CAT = DBU, then {word} = ? (Coding)"
-            opts = [code, word, code+"A", "XYZ"]
-            random.shuffle(opts)
-            return (q, opts, opts.index(code))
-        elif topic == "analogy":
-            return ("Doctor : Hospital :: Teacher : ?", ["School", "Book", "Pen", "Table"], 0)
-        else:
-            return ("Mother's brother is known as?", ["Uncle", "Father", "Son", "Brother"], 0)
-
+        return ("Doctor : Hospital :: Teacher : ?", ["School", "Book", "Pen", "Table"], 0)
     elif cat == "English Grammar":
-        topic = random.choice(["idiom", "synonym", "antonym", "error"])
-        if topic == "idiom":
-            idioms = [("Piece of cake", "Very easy"), ("Once in a blue moon", "Rarely")]
-            idm, mean = random.choice(idioms)
-            q = f"What is the meaning of idiom '{idm}'? (SSC)"
-            opts = [mean, "Very hard", "Always", "Never"]
-            random.shuffle(opts)
-            return (q, opts, opts.index(mean))
-        elif topic == "synonym":
-            return ("Choose synonym of 'Abandon'?", ["Leave", "Hold", "Keep", "Stay"], 0)
-        elif topic == "antonym":
-            return ("Choose antonym of 'Victory'?", ["Defeat", "Win", "Success", "Prize"], 0)
-        else:
-            return ("Spot the error: She don't like tea.", ["She", "don't", "like", "tea"], 1)
-
+        return ("Choose synonym of 'Abandon'?", ["Leave", "Hold", "Keep", "Stay"], 0)
     elif cat == "Technical":
         n = random.randint(2, 100)
         b = bin(n)[2:]
         opts = [b, bin(n+1)[2:], bin(n-1)[2:], bin(n+2)[2:]]
         random.shuffle(opts)
         return (f"What is decimal {n} in binary?", opts, opts.index(b))
-
     elif cat == "General Knowledge":
         try:
             data = requests.get("https://opentdb.com/api.php?amount=1&type=multiple", timeout=3).json()
@@ -107,19 +85,9 @@ def get_one_question(cat, quiz_no, i):
 def get_unique_questions(cat, quiz_no):
     if cat == "SSC Full Mock":
         cats = ["Aptitude", "Logical Reasoning", "English Grammar", "General Knowledge"]
-        qs = []
-        for i in range(30):
-            c = cats[i % 4]
-            qs.append(get_one_question(c, quiz_no, i))
-        return qs
+        return [get_one_question(cats[i % 4], quiz_no, i) for i in range(30)]
     else:
         return [get_one_question(cat, quiz_no, i) for i in range(30)]
-
-if 'user' not in st.session_state: st.session_state.user = None
-if 'users' not in st.session_state: st.session_state.users = {}
-if 'page' not in st.session_state: st.session_state.page = "home"
-if 'q_index' not in st.session_state: st.session_state.q_index = 0
-if 'score' not in st.session_state: st.session_state.score = 0
 
 if st.session_state.user is None:
     st.markdown('<div class="header"><h1>🎓 CampusPrep</h1><p>Placement + SSC Preparation Portal</p></div>', unsafe_allow_html=True)
@@ -148,6 +116,7 @@ else:
         st.session_state.user = None; st.rerun()
 
     if st.session_state.page == "home":
+        st.session_state.selected_cat = "home"
         st.write("### Campus Placement Preparation")
         categories = ["Technical", "Aptitude", "Logical Reasoning", "English Grammar", "General Knowledge"]
         cols = st.columns(3)
@@ -157,7 +126,6 @@ else:
                 if st.button(f"Start {cat}", key=cat):
                     st.session_state.selected_cat = cat
                     st.session_state.page = "quiz_list"; st.rerun()
-        
         st.write("### SSC / Govt Exams Preparation")
         st.markdown('<div class="card"><h2>SSC Full Mock</h2><p>Aptitude + Reasoning + English + GK</p></div>', unsafe_allow_html=True)
         if st.button("Start SSC Full Mock", key="ssc"):
@@ -168,19 +136,39 @@ else:
         cat = st.session_state.selected_cat
         st.write(f"## {cat} - Choose Quiz (100+)")
         for q in range(1, 101):
-            if st.button(f"Quiz {q} - 30 Unique Questions", key=f"{cat}_{q}"):
-                st.session_state.quiz_no = q
-                st.session_state.q_index = 0
-                st.session_state.score = 0
-                st.session_state.page = "quiz"; st.rerun()
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button(f"Quiz {q} - 10 Mins Mode", key=f"{cat}_{q}_10"):
+                    st.session_state.quiz_no = q
+                    st.session_state.q_index = 0
+                    st.session_state.score = 0
+                    st.session_state.time_limit = 600
+                    st.session_state.start_time = time.time()
+                    st.session_state.page = "quiz"; st.rerun()
+            with col2:
+                if st.button(f"Quiz {q} - 5 Mins Speed", key=f"{cat}_{q}_5"):
+                    st.session_state.quiz_no = q
+                    st.session_state.q_index = 0
+                    st.session_state.score = 0
+                    st.session_state.time_limit = 300
+                    st.session_state.start_time = time.time()
+                    st.session_state.page = "quiz"; st.rerun()
         if st.button("Back"): st.session_state.page = "home"; st.rerun()
 
     elif st.session_state.page == "quiz":
         cat = st.session_state.selected_cat
         qs = get_unique_questions(cat, st.session_state.quiz_no)
         idx = st.session_state.q_index
+        elapsed = time.time() - st.session_state.start_time
+        remaining = st.session_state.time_limit - elapsed
+        if remaining <= 0:
+            st.session_state.q_index = 30
+            st.rerun()
+        mins = int(remaining // 60)
+        secs = int(remaining % 60)
+        st.write(f"Time Left: {mins:02d}:{secs:02d} | Mode: {st.session_state.time_limit//60} Mins | Category: {cat}")
+        st.progress(remaining / st.session_state.time_limit)
         if idx < len(qs):
-            st.progress((idx+1)/len(qs))
             st.write(f"Question {idx+1} / 30 | Score: {st.session_state.score}")
             q, opts, ans = qs[idx]
             st.write(f"### {q}")
@@ -190,12 +178,9 @@ else:
                     st.session_state.score += 1
                 st.session_state.q_index += 1
                 st.rerun()
+            time.sleep(1)
+            st.rerun()
         else:
             st.success(f"Quiz Complete! Score: {st.session_state.score} / 30")
             st.balloons()
-            if st.button(f"Start Next Quiz {st.session_state.quiz_no+1}"):
-                st.session_state.quiz_no += 1
-                st.session_state.q_index = 0
-                st.session_state.score = 0
-                st.rerun()
-            if st.button("Back"): st.session_state.page = "home"; st.rerun()
+            if st.button("Back to Home"): st.session_state.page = "home"; st.rerun()
