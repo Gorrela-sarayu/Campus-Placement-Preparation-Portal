@@ -14,45 +14,31 @@ if 'start_time' not in st.session_state: st.session_state.start_time = None
 if 'time_limit' not in st.session_state: st.session_state.time_limit = 600
 if 'selected_cat' not in st.session_state: st.session_state.selected_cat = "home"
 
-# Plain backgrounds for all categories
-colors = {
-    "Technical": "#E8F4FF",
-    "Aptitude": "#E8FFE8",
-    "Logical Reasoning": "#F3E8FF",
-    "English Grammar": "#FFF3E0",
-    "General Knowledge": "#FFE8F3",
-    "SSC Full Mock": "#FFE8E8",
-    "home": "#FFFFFF"
-}
-bg = colors.get(st.session_state.selected_cat, "#FFFFFF")
-if st.session_state.page == "home":
-    bg = "#FFFFFF"
-
-st.markdown(f"""
+st.markdown("""
 <style>
-[data-testid="stAppViewContainer"] {{ background-color: {bg} !important; }}
-.stApp {{ background-color: {bg} !important; }}
-h1, h2, h3 {{ color: #1A2A6B; }}
-.stButton>button {{ background-color: #1A2A6B; color: white; border-radius: 12px; height: 3em; width: 100%; font-weight: bold; }}
-.card {{ background: white; padding: 20px; border-radius: 16px; border: 2px solid #6C2A6D; text-align: center; margin: 10px; }}
-.header {{ background: #FFD6E8; padding: 15px; border-radius: 12px; text-align: center; color: #1A2A6B; }}
-.timer-box {{ background: #1A2A6B; color: white; padding: 12px; border-radius: 12px; text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 10px; }}
+[data-testid="stAppViewContainer"] { background-color: #FFFFFF !important; }
+.stApp { background-color: #FFFFFF !important; }
+h1, h2, h3 { color: #1A2A6B; }
+.stButton>button { background-color: #1A2A6B; color: white; border-radius: 12px; height: 3em; width: 100%; font-weight: bold; }
+.card { background: #FFD6E8; padding: 20px; border-radius: 16px; border: 2px solid #6C2A6D; text-align: center; margin: 10px; }
+.header { background: #FFD6E8; padding: 15px; border-radius: 12px; text-align: center; color: #1A2A6B; }
+.timer-box { background: #1A2A6B; color: white; padding: 12px; border-radius: 12px; text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 10px; }
 </style>
 """, unsafe_allow_html=True)
 
 def get_one_question(cat, quiz_no, i):
     random.seed(quiz_no * 10000 + i * 137 + len(cat) * 999)
-    if cat == "Aptitude":
+    if cat == "Maths":
         total = random.choice([200, 500, 800, 1000])
         perc = random.choice([10, 20, 25, 40])
         ans = total * perc // 100
-        q = f"What is {perc}% of {total}? (SSC)"
+        q = f"What is {perc}% of {total}?"
         opts = [str(ans), str(ans+5), str(ans-3), str(ans+10)]
         random.shuffle(opts)
         return (q, opts, opts.index(str(ans)))
-    elif cat == "Logical Reasoning":
+    elif cat == "Puzzle":
         return ("Doctor : Hospital :: Teacher : ?", ["School", "Book", "Pen", "Table"], 0)
-    elif cat == "English Grammar":
+    elif cat == "Grammar":
         return ("Choose synonym of 'Abandon'?", ["Leave", "Hold", "Keep", "Stay"], 0)
     elif cat == "Technical":
         n = random.randint(2, 100)
@@ -60,7 +46,7 @@ def get_one_question(cat, quiz_no, i):
         opts = [b, bin(n+1)[2:], bin(n-1)[2:], bin(n+2)[2:]]
         random.shuffle(opts)
         return (f"What is decimal {n} in binary?", opts, opts.index(b))
-    elif cat == "General Knowledge":
+    elif cat == "India GK":
         try:
             data = requests.get("https://opentdb.com/api.php?amount=1&type=multiple", timeout=3).json()
             item = data['results'][0]
@@ -71,11 +57,7 @@ def get_one_question(cat, quiz_no, i):
             return ("What is the capital of India?", ["Mumbai", "New Delhi", "Chennai", "Kolkata"], 1)
 
 def get_unique_questions(cat, quiz_no):
-    if cat == "SSC Full Mock":
-        cats = ["Aptitude", "Logical Reasoning", "English Grammar", "General Knowledge"]
-        return [get_one_question(cats[i % 4], quiz_no, i) for i in range(30)]
-    else:
-        return [get_one_question(cat, quiz_no, i) for i in range(30)]
+    return [get_one_question(cat, quiz_no, i) for i in range(30)]
 
 if st.session_state.user is None:
     st.markdown('<div class="header"><h1>🎓 CampusPrep</h1><p>Placement + SSC Preparation Portal</p></div>', unsafe_allow_html=True)
@@ -105,20 +87,21 @@ else:
 
     if st.session_state.page == "home":
         st.session_state.selected_cat = "home"
-        st.write("### Campus Placement Preparation")
-        categories = ["Technical", "Aptitude", "Logical Reasoning", "English Grammar", "General Knowledge"]
+        st.write("### Choose Category")
+        categories = [
+            ("💻 Technical", "Python, AI, DSA", "Technical"),
+            ("🌍 India GK", "General Knowledge", "India GK"),
+            ("📚 Grammar", "English Grammar", "Grammar"),
+            ("🔢 Maths", "Aptitude", "Maths"),
+            ("🧩 Puzzle", "Logical Reasoning", "Puzzle")
+        ]
         cols = st.columns(3)
-        for i, cat in enumerate(categories):
+        for i, (title, subtitle, cat_key) in enumerate(categories):
             with cols[i % 3]:
-                st.markdown(f'<div class="card"><h2>{cat}</h2><p>100+ Quizzes</p></div>', unsafe_allow_html=True)
-                if st.button(f"Start {cat}", key=cat):
-                    st.session_state.selected_cat = cat
+                st.markdown(f'<div class="card"><h2>{title}</h2><p>{subtitle}</p></div>', unsafe_allow_html=True)
+                if st.button(f"Start {title}", key=cat_key):
+                    st.session_state.selected_cat = cat_key
                     st.session_state.page = "quiz_list"; st.rerun()
-        st.write("### SSC / Govt Exams Preparation")
-        st.markdown('<div class="card"><h2>SSC Full Mock</h2><p>Aptitude + Reasoning + English + GK</p></div>', unsafe_allow_html=True)
-        if st.button("Start SSC Full Mock", key="ssc"):
-            st.session_state.selected_cat = "SSC Full Mock"
-            st.session_state.page = "quiz_list"; st.rerun()
 
     elif st.session_state.page == "quiz_list":
         cat = st.session_state.selected_cat
