@@ -1,9 +1,15 @@
 import streamlit as st
+st.set_page_config(page_title="CampusPrep", page_icon="🎓", layout="wide")
+st.markdown("""
+<style>
+    #MainMenu {visibility: hidden;}
+    header {visibility: hidden;}
+    footer {visibility: hidden;}
+    .stAppDeployButton {display: none;}
+</style>
+""", unsafe_allow_html=True)
 import random
 import time
-
-st.set_page_config(page_title="CampusPrep", page_icon="🎓", layout="wide")
-
 if 'user' not in st.session_state:
     st.session_state.user = None
 if 'users' not in st.session_state:
