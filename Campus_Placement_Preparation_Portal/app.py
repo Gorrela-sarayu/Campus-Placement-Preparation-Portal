@@ -28,22 +28,228 @@ h1, h2, h3 { color: #1A2A6B; }
 </style>
 """, unsafe_allow_html=True)
 
-TECH_QUESTIONS = [
-    ("What is the output of print(2 ** 3)?", ["6", "8", "9", "12"], 1),
-    ("Which keyword is used to create a function in Python?", ["fun", "def", "function", "create"], 1),
-    ("What does SQL stand for?", ["Structured Query Language", "Simple Query Language", "System Query Language", "Structured Question Language"], 0),
-    ("Which data structure uses LIFO?", ["Queue", "Stack", "Array", "Linked List"], 1),
-    ("What is the time complexity of Binary Search?", ["O(n)", "O(log n)", "O(n log n)", "O(1)"], 1),
-    ("In Java, which keyword is used to inherit a class?", ["extend", "extends", "inherit", "import"], 1),
-    ("What is full form of CPU?", ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Central Processing Utility"], 0),
-    ("Which protocol is used for secure web browsing?", ["HTTP", "FTP", "HTTPS", "SMTP"], 2),
-    ("What is the default port of HTTP?", ["80", "443", "21", "25"], 0),
-    ("Which of these is a Python mutable datatype?", ["Tuple", "String", "List", "Int"], 2),
-    ("What is an Algorithm?", ["A programming language", "Step-by-step procedure to solve a problem", "A type of computer", "A software"], 1),
-    ("Which symbol is used for comments in Python?", ["//", "#", "/*", "--"], 1),
-    ("What is the output of len('CampusPrep')?", ["9", "10", "11", "8"], 1),
-    ("Which SQL command is used to remove data?", ["GET", "DELETE", "REMOVE", "CLEAR"], 1),
-    ("What is a Primary Key in DBMS?", ["Duplicate key", "Unique key that cannot be null", "Foreign key", "Index key"], 1),
-    ("Which language is used to style web pages?", ["HTML", "CSS", "SQL", "Python"], 1),
-    ("What does HTML stand for?", ["Hyper Text Markup Language", "High Text Machine Language", "Hyperlinks Text Mark Language", "None"], 0),
-    ("Which data structure is best for BFS
+def get_technical_question(quiz_no, i):
+    seed = quiz_no * 10000 + i * 137
+    random.seed(seed)
+    templates = []
+    a = random.randint(2, 9)
+    b = random.randint(2, 5)
+    templates.append((f"What is the output of print({a} ** {b})?", [str(a+b), str(a*b), str(a**b), str(a**b+1)], str(a**b)))
+    words = ["CampusPrep", "Python", "Placement", "Success", "Student", "Coding", "Quiz", "India", "Future", "Dream"]
+    w = random.choice(words)
+    templates.append((f"What is the output of len('{w}')?", [str(len(w)-1), str(len(w)), str(len(w)+1), str(len(w)+2)], str(len(w))))
+    n = random.randint(2, 200)
+    b_bin = bin(n)[2:]
+    templates.append((f"What is decimal {n} in binary?", [b_bin, bin(n+1)[2:], bin(n-1)[2:], bin(n+2)[2:]], b_bin))
+    x = random.randint(10, 99)
+    y = random.randint(2, 9)
+    templates.append((f"What is the output of print({x} % {y})?", [str(x%y), str(x//y), str(x+y), str(x-y)], str(x%y)))
+    sql_topics = [
+        ("Which SQL command is used to remove data?", ["GET", "DELETE", "REMOVE", "CLEAR"], "DELETE"),
+        ("Which SQL command creates a table?", ["CREATE TABLE", "MAKE TABLE", "NEW TABLE", "ADD TABLE"], "CREATE TABLE"),
+        ("Which SQL command is used to select data?", ["SELECT", "GET", "OPEN", "SHOW"], "SELECT"),
+        ("Which SQL command is used to update data?", ["UPDATE", "CHANGE", "EDIT", "SET"], "UPDATE"),
+        ("Which SQL command is used to insert data?", ["INSERT INTO", "ADD", "PUT", "ENTER"], "INSERT INTO"),
+    ]
+    templates.append(random.choice(sql_topics))
+    dsa_topics = [
+        ("What is the time complexity of Binary Search?", ["O(n)", "O(log n)", "O(n log n)", "O(1)"], "O(log n)"),
+        ("What is the time complexity of Linear Search?", ["O(log n)", "O(n)", "O(1)", "O(n^2)"], "O(n)"),
+        ("Which data structure uses LIFO?", ["Queue", "Stack", "Array", "Linked List"], "Stack"),
+        ("Which data structure uses FIFO?", ["Stack", "Queue", "Tree", "Graph"], "Queue"),
+        ("Which sorting algorithm is fastest on average?", ["Bubble Sort", "Quick Sort", "Selection Sort", "Insertion Sort"], "Quick Sort"),
+    ]
+    templates.append(random.choice(dsa_topics))
+    py_topics = [
+        ("Which keyword is used to create a function in Python?", ["fun", "def", "function", "create"], "def"),
+        ("Which keyword is used to create a class in Python?", ["class", "struct", "object", "def"], "class"),
+        ("Which keyword is used to stop a loop in Python?", ["stop", "break", "exit", "end"], "break"),
+        ("Which symbol is used for comments in Python?", ["//", "#", "/*", "--"], "#"),
+        ("Which function converts string to integer in Python?", ["int()", "str()", "num()", "chr()"], "int()"),
+    ]
+    templates.append(random.choice(py_topics))
+    cs_topics = [
+        ("What is full form of CPU?", ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Central Processing Utility"], "Central Processing Unit"),
+        ("Full form of LAN?", ["Local Area Network", "Large Area Network", "Local Access Network", "Long Area Network"], "Local Area Network"),
+        ("What is full form of API?", ["Application Programming Interface", "Application Process Interface", "Advanced Programming Interface", "Application Program Internet"], "Application Programming Interface"),
+        ("What is full form of DSA?", ["Data Structures and Algorithms", "Digital System Architecture", "Data System Application", "Direct System Algorithm"], "Data Structures and Algorithms"),
+        ("What is OOP full form?", ["Object Oriented Programming", "Object Only Program", "Online Object Program", "Object Oriented Process"], "Object Oriented Programming"),
+    ]
+    templates.append(random.choice(cs_topics))
+    web_topics = [
+        ("Which language is used to style web pages?", ["HTML", "CSS", "SQL", "Python"], "CSS"),
+        ("Which tag creates a link in HTML?", ["<link>", "<a>", "<href>", "<url>"], "<a>"),
+        ("Which tag is used for heading in HTML?", ["<head>", "<h1>", "<heading>", "<title>"], "<h1>"),
+        ("What does HTML stand for?", ["Hyper Text Markup Language", "High Text Machine Language", "Hyperlinks Text Mark Language", "None"], "Hyper Text Markup Language"),
+        ("Which protocol is used for secure web browsing?", ["HTTP", "FTP", "HTTPS", "SMTP"], "HTTPS"),
+    ]
+    templates.append(random.choice(web_topics))
+    misc_topics = [
+        ("In Java, which keyword is used to inherit a class?", ["extend", "extends", "inherit", "import"], "extends"),
+        ("Which is not an Operating System?", ["Windows", "Linux", "Android", "Photoshop"], "Photoshop"),
+        ("Which protocol is used to send emails?", ["HTTP", "FTP", "SMTP", "TCP"], "SMTP"),
+        ("What is Git used for?", ["Designing", "Version Control", "Coding", "Testing"], "Version Control"),
+        ("Which is a NoSQL database?", ["MySQL", "MongoDB", "Oracle", "PostgreSQL"], "MongoDB"),
+    ]
+    templates.append(random.choice(misc_topics))
+    chosen = templates[i % len(templates)]
+    q_text, opts, correct = chosen
+    opts_copy = opts.copy()
+    random.shuffle(opts_copy)
+    return (q_text, opts_copy, opts_copy.index(str(correct)))
+
+def get_q(cat, quiz_no, i):
+    if cat == "Technical":
+        return get_technical_question(quiz_no, i)
+    elif cat == "Maths":
+        random.seed(quiz_no * 20000 + i * 251)
+        total = random.choice([100, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500])
+        perc = random.choice([5, 10, 15, 20, 25, 30, 40, 50, 60, 75])
+        ans = total * perc // 100
+        opts = [str(ans), str(ans+5), str(ans-3), str(ans+10)]
+        random.shuffle(opts)
+        return (f"What is {perc}% of {total}?", opts, opts.index(str(ans)))
+    elif cat == "Puzzle":
+        random.seed(quiz_no * 30000 + i * 311)
+        puzzles = [
+            ("Doctor : Hospital :: Teacher : ?", ["School", "Book", "Pen", "Table"], 0),
+            ("Book : Pages :: Wall : ?", ["Bricks", "Paint", "Cement", "Door"], 0),
+            ("What comes next: 2, 4, 8, 16, ?", ["20", "24", "32", "18"], 2),
+            ("Odd one out: Apple, Banana, Potato, Mango", ["Apple", "Banana", "Potato", "Mango"], 2),
+            ("Bird : Nest :: Spider : ?", ["Web", "Tree", "Egg", "Fly"], 0),
+            ("What comes next: 5, 10, 20, 40, ?", ["50", "60", "80", "45"], 2),
+        ]
+        q, opts, ans = random.choice(puzzles)
+        opts_copy = opts.copy()
+        correct = opts_copy[ans]
+        random.shuffle(opts_copy)
+        return (q, opts_copy, opts_copy.index(correct))
+    elif cat == "Grammar":
+        random.seed(quiz_no * 40000 + i * 401)
+        grammars = [
+            ("Choose synonym of 'Abandon'?", ["Leave", "Hold", "Keep", "Stay"], 0),
+            ("Choose antonym of 'Brave'?", ["Coward", "Strong", "Bold", "Hero"], 0),
+            ("He ___ to school daily.", ["go", "goes", "going", "gone"], 1),
+            ("She ___ a teacher.", ["is", "are", "am", "be"], 0),
+            ("Choose synonym of 'Happy'?", ["Sad", "Joyful", "Angry", "Tired"], 1),
+            ("Choose antonym of 'Hot'?", ["Warm", "Cold", "Boil", "Sun"], 1),
+            ("They ___ playing cricket.", ["is", "are", "am", "be"], 1),
+            ("Choose synonym of 'Fast'?", ["Slow", "Quick", "Late", "Stop"], 1),
+        ]
+        q, opts, ans = random.choice(grammars)
+        opts_copy = opts.copy()
+        correct = opts_copy[ans]
+        random.shuffle(opts_copy)
+        return (q, opts_copy, opts_copy.index(correct))
+    elif cat == "SSC Govt Exam":
+        random.seed(quiz_no * 50000 + i * 421)
+        ssc_qs = [
+            ("What is the capital of India?", ["Mumbai", "New Delhi", "Chennai", "Kolkata"], 1),
+            ("Who is known as Missile Man of India?", ["APJ Abdul Kalam", "CV Raman", "Vikram Sarabhai", "Homi Bhabha"], 0),
+            ("What is the currency of India?", ["Dollar", "Rupee", "Euro", "Pound"], 1),
+            ("In which year did India get independence?", ["1945", "1947", "1950", "1952"], 1),
+            ("What is the largest state in India?", ["Madhya Pradesh", "Maharashtra", "Rajasthan", "UP"], 2),
+            ("Who wrote the Indian Constitution?", ["Dr. B R Ambedkar", "Jawaharlal Nehru", "Sardar Patel", "Subhash Chandra Bose"], 0),
+            ("What is the national bird of India?", ["Peacock", "Eagle", "Parrot", "Owl"], 0),
+            ("How many states are there in India?", ["28", "29", "30", "36"], 0),
+        ]
+        q, opts, ans = random.choice(ssc_qs)
+        opts_copy = opts.copy()
+        correct = opts_copy[ans]
+        random.shuffle(opts_copy)
+        return (q, opts_copy, opts_copy.index(correct))
+    else:
+        random.seed(quiz_no * 60000 + i * 431)
+        gk_qs = [
+            ("What is the capital of India?", ["Mumbai", "New Delhi", "Chennai", "Kolkata"], 1),
+            ("What is the capital of Andhra Pradesh?", ["Hyderabad", "Amaravati", "Vijayawada", "Visakhapatnam"], 1),
+            ("What is the capital of Japan?", ["Seoul", "Tokyo", "Beijing", "Bangkok"], 1),
+            ("Who is the Prime Minister of India?", ["Narendra Modi", "Rahul Gandhi", "Amit Shah", "Arvind Kejriwal"], 0),
+            ("What is the largest ocean?", ["Atlantic", "Indian", "Pacific", "Arctic"], 2),
+        ]
+        q, opts, ans = random.choice(gk_qs)
+        opts_copy = opts.copy()
+        correct = opts_copy[ans]
+        random.shuffle(opts_copy)
+        return (q, opts_copy, opts_copy.index(correct))
+
+if st.session_state.user is None:
+    st.markdown('<div class="header"><h1>🎓 CampusPrep</h1><p>Placement + SSC Preparation Portal</p></div>', unsafe_allow_html=True)
+    tab1, tab2 = st.tabs(["Login", "Register"])
+    with tab1:
+        email = st.text_input("Email", key="l_email")
+        pwd = st.text_input("Password", type="password", key="l_pwd")
+        if st.button("Login"):
+            if email in st.session_state.users and st.session_state.users[email] == pwd:
+                st.session_state.user = email
+                st.rerun()
+            else:
+                st.error("Wrong email or password")
+        g = st.text_input("Google Email")
+        if st.button("Continue with Google"):
+            if g and "@gmail.com" in g:
+                st.session_state.user = g
+                st.rerun()
+    with tab2:
+        email = st.text_input("Email", key="r_email")
+        pwd = st.text_input("Password", type="password", key="r_pwd")
+        if st.button("Register"):
+            if email and pwd:
+                st.session_state.users[email] = pwd
+                st.session_state.user = email
+                st.rerun()
+else:
+    st.markdown(f'<div class="header"><h2>🎓 CampusPrep</h2><p>{st.session_state.user}</p></div>', unsafe_allow_html=True)
+    col_m1, col_m2, col_m3, col_m4 = st.columns(4)
+    with col_m1:
+        if st.button("🏠 Home"):
+            st.session_state.page = "home"
+            st.rerun()
+    with col_m2:
+        if st.button("📊 Dashboard"):
+            st.session_state.page = "dashboard"
+            st.rerun()
+    with col_m3:
+        if st.button("🏆 Results"):
+            st.session_state.page = "results"
+            st.rerun()
+    with col_m4:
+        if st.button("Logout"):
+            st.session_state.user = None
+            st.session_state.page = "home"
+            st.rerun()
+
+    if st.session_state.page == "dashboard":
+        st.write("## 📊 Dashboard")
+        my_results = [r for r in st.session_state.results if r["user"] == st.session_state.user]
+        if len(my_results) == 0:
+            st.info("No quiz completed yet! Go to Home and start a quiz.")
+        else:
+            total_quizzes = len(my_results)
+            avg_perc = sum([r["percentage"] for r in my_results]) / total_quizzes
+            best_perc = max([r["percentage"] for r in my_results])
+            total_score = sum([r["score"] for r in my_results])
+            total_questions = sum([r["total"] for r in my_results])
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Quizzes Done", total_quizzes)
+            c2.metric("Average %", f"{avg_perc:.1f}%")
+            c3.metric("Best %", f"{best_perc:.1f}%")
+            c4.metric("Total Score", f"{total_score}/{total_questions}")
+            st.subheader("Overall Progress")
+            st.progress(avg_perc / 100)
+            st.write(f"{avg_perc:.1f}%")
+            st.subheader("Category Wise Progress")
+            cats = list(set([r["category"] for r in my_results]))
+            for cat_name in cats:
+                cat_res = [r for r in my_results if r["category"] == cat_name]
+                cat_avg = sum([r["percentage"] for r in cat_res]) / len(cat_res)
+                st.write(f"{cat_name}: {cat_avg:.1f}% ({len(cat_res)} quizzes)")
+                st.progress(cat_avg / 100)
+
+    elif st.session_state.page == "results":
+        st.write("## 🏆 Quiz Results")
+        my_results = [r for r in st.session_state.results if r["user"] == st.session_state.user]
+        if len(my_results) == 0:
+            st.info("No results yet!")
+        else:
+            for i,
